@@ -1,21 +1,366 @@
 <!doctype html>
 <html lang="hr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TryMe · TryMe</title><style>
-:root{--bg:#FAF9F6;--ink:#161922;--muted:#5b6070;--accent:#E0418A;--card:#fff;--line:#161922}
-@media (prefers-color-scheme:dark){:root{--bg:#0D0D10;--ink:#F2F2F5;--muted:#a3a7b3;--card:#17171C;--line:#3a3a44}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
-font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
-h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}h2{font-size:1.25rem;margin:1.8em 0 .4em}
-a{color:var(--accent)}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px;font-weight:700}
-.logo{font-weight:900;font-size:1.6rem;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}
-.logo span{color:var(--accent)}.card{background:var(--card);border:1.5px solid var(--line);
-border-radius:20px;padding:20px;margin:16px 0}li{margin:.25em 0}
+<title>TryMe — pronađi sportskog partnera</title>
+<meta name="description" content="TryMe je besplatna aplikacija za pronalazak sportskih partnera po sportu, razini i gradu. Swipe, obostrani match, chat i dogovor igre.">
+<meta property="og:title" content="TryMe — pronađi sportskog partnera">
+<meta property="og:description" content="Partneri za tenis, padel, nogomet i druge sportove po razini i gradu.">
+<meta property="og:image" content="icon.png">
+<meta name="theme-color" content="#FAF9F6">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#FAF9F6;--surface:#fff;--ink:#161922;--muted:#5b6070;--line:#161922;--soft:#F1EFE9;
+--yellow:#F6DD6B;--pink:#E98AB2;--blue:#8ECBE6;--accent:#E0418A;--r:24px}
+@media (prefers-color-scheme:dark){:root{--bg:#0D0D10;--surface:#17171C;--ink:#F2F2F5;--muted:#a3a7b3;--line:#3a3a44;--soft:#1d1d23}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.k{color:#161922}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid transparent}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.65rem;letter-spacing:-.05em;
+text-decoration:none;color:var(--ink)}
+.logo img{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line)}
+.logo span{color:var(--accent)}
+header nav{display:flex;align-items:center;gap:22px;font-weight:700;font-size:.95rem}
+header nav a{color:var(--ink);text-decoration:none}
+header nav a:hover{color:var(--accent)}
+header nav .pill{padding:9px 18px;box-shadow:2px 2px 0 #161922}
+
+/* Buttons */
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#161922;
+border:1.5px solid #161922;border-radius:999px;padding:15px 26px;font-weight:800;text-decoration:none;
+box-shadow:4px 4px 0 #161922;transition:transform .3s,box-shadow .3s}
+.pill:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #161922}
+.pill.ghost{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+.pill.ghost:hover{transform:none;background:var(--soft)}
+
+/* Hero */
+.hero{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:56px 0 72px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700;border:1.5px solid var(--line);
+border-radius:999px;padding:6px 14px;background:var(--surface);margin-bottom:22px}
+.badge i{width:8px;height:8px;border-radius:50%;background:#3fbf6f;display:inline-block}
+.hero h1{font-size:clamp(2.6rem,6.4vw,4.6rem);line-height:1.02;letter-spacing:-.045em;margin:0 0 22px;font-weight:900}
+.hl{position:relative;white-space:nowrap;z-index:0}
+.hl::after{content:"";position:absolute;left:-.08em;right:-.08em;bottom:.06em;height:.42em;background:var(--yellow);
+border-radius:8px;z-index:-1;transform:rotate(-1.2deg)}
+.hl.p::after{background:var(--pink)}
+.hero p.sub{font-size:1.2rem;color:var(--muted);margin:0 0 32px;max-width:31em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:.92rem;color:var(--muted);font-weight:600}
+.trust b{color:var(--ink)}
+
+/* Decorative shapes */
+.shape{position:absolute;border:1.5px solid var(--line);z-index:0;pointer-events:none}
+.dots{position:absolute;width:120px;height:90px;z-index:0;pointer-events:none;
+background-image:radial-gradient(var(--ink) 2px,transparent 2.5px);background-size:16px 16px;opacity:.35}
+.squig{position:absolute;z-index:3;pointer-events:none}
+
+/* Phone */
+.stage{position:relative;justify-self:center;width:330px;max-width:100%;height:620px}
+.stage .c1{width:250px;height:250px;border-radius:50%;background:var(--pink);top:10px;right:-50px}
+.stage .c2{width:170px;height:170px;border-radius:36px;background:var(--blue);bottom:40px;left:-60px;transform:rotate(-14deg)}
+.stage .c3{width:64px;height:64px;border-radius:50%;background:var(--yellow);top:-6px;left:20px}
+.stage .dots{right:-40px;bottom:0}
+.phone{position:absolute;inset:0 15px;z-index:2;background:var(--bg);border:2px solid #161922;border-radius:46px;
+padding:14px;box-shadow:10px 10px 0 #161922;overflow:hidden}
+.notch{width:96px;height:24px;background:#161922;border-radius:0 0 16px 16px;margin:-14px auto 10px}
+.apphead{display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px}
+.apphead b{font-size:1.35rem;font-weight:900;letter-spacing:-.05em}.apphead b span{color:var(--accent)}
+.apphead small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;letter-spacing:0}
+.ib{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.swipe{position:relative;height:392px}
+.card2{position:absolute;inset:8px 10px -6px 10px;border:1.5px solid #161922;border-radius:26px;background:var(--pink);transform:rotate(3deg)}
+.pcard{position:absolute;inset:0;border:1.5px solid #161922;border-radius:26px;overflow:hidden;
+background:linear-gradient(165deg,#ffd27a 0%,#ff9e7d 38%,#e0418a 72%,#6d2b7d 100%);color:#fff;
+animation:wobble 6s ease-in-out infinite}
+.sun{position:absolute;width:120px;height:120px;border-radius:50%;background:#ffe9a8;top:36px;left:50%;transform:translateX(-50%);opacity:.9}
+.court{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(#2c7a6a,#1b4f47);
+clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.court::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffff80}
+.court::after{content:"";position:absolute;left:12%;right:12%;top:38%;border-top:2px solid #ffffff80}
+.avatar{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:5.2rem;filter:drop-shadow(0 6px 10px #0005)}
+.pinfo{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 16px;background:linear-gradient(transparent,#000c)}
+.pinfo h4{margin:0;font-size:1.6rem;letter-spacing:-.03em;line-height:1.1}
+.pinfo .loc{font-size:.8rem;opacity:.9;margin:2px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.72rem;font-weight:800;color:#161922;border:1.5px solid #161922;border-radius:999px;padding:3px 10px;background:#fff}
+.actions{display:flex;justify-content:center;gap:18px;margin-top:22px}
+.act{width:58px;height:58px;border-radius:50%;border:2px solid #161922;display:grid;place-items:center;font-size:1.4rem;
+background:#fff;box-shadow:3px 3px 0 #161922;color:#161922}
+.act.big{width:66px;height:66px;background:var(--yellow);margin-top:-4px}
+.act.like{color:var(--accent)}
+.sticker{position:absolute;z-index:4;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;
+padding:10px 14px;font-weight:800;font-size:.9rem;box-shadow:4px 4px 0 #161922;color:var(--ink)}
+.st1{top:110px;left:-78px;transform:rotate(-7deg);background:var(--yellow);color:#161922;animation:float 5s ease-in-out infinite}
+.st2{bottom:120px;right:-86px;transform:rotate(5deg);max-width:200px;font-weight:600;animation:float 5s ease-in-out -2.5s infinite}
+.st2 small{display:block;color:var(--muted);font-size:.72rem;font-weight:700}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes wobble{0%,100%{rotate:0deg}50%{rotate:-1.5deg}}
+
+/* Marquee */
+.marquee{border-block:1.5px solid var(--line);background:var(--surface);overflow:hidden;padding:16px 0}
+.track{display:flex;gap:12px;width:max-content;animation:scroll 40s linear infinite}
+.track span{font-weight:800;font-size:1rem;color:#161922;border:1.5px solid #161922;border-radius:999px;padding:8px 18px;white-space:nowrap}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* Sections */
+section{padding:88px 0 0;position:relative}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+color:var(--accent);margin-bottom:10px}
+h2{font-size:clamp(2rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;font-weight:900}
+.lead{color:var(--muted);font-size:1.1rem;margin:0 0 40px;max-width:36em}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.tile{position:relative;border:1.5px solid var(--line);border-radius:28px;padding:28px;background:var(--surface);overflow:hidden;
+transition:transform .3s,box-shadow .3s}
+.tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--line)}
+.tile h3{margin:14px 0 8px;font-size:1.35rem;letter-spacing:-.02em;line-height:1.2}
+.tile p{margin:0;color:var(--muted)}
+.tile.y,.tile.pk,.tile.b{color:#161922;border-color:#161922}.tile.y p,.tile.pk p,.tile.b p{color:#161922cc}
+.tile.y{background:var(--yellow)}.tile.pk{background:var(--pink)}.tile.b{background:var(--blue)}
+.tile.y:hover,.tile.pk:hover,.tile.b:hover{box-shadow:6px 6px 0 #161922}
+.w4{grid-column:span 4}.w3{grid-column:span 3}.w2{grid-column:span 2}
+.ico{width:52px;height:52px;border-radius:16px;border:1.5px solid #161922;display:grid;place-items:center;font-size:1.55rem;background:#fff}
+.mini{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.bubble{background:#fff;color:#161922;border:1.5px solid #161922;border-radius:18px 18px 18px 6px;padding:8px 14px;font-size:.9rem;font-weight:600}
+.bubble.me{border-radius:18px 18px 6px 18px;background:#161922;color:#fff;margin-left:auto}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:22px;max-width:360px}
+.game{margin-top:18px;background:#fff;color:#161922;border:1.5px solid #161922;border-radius:18px;padding:12px 14px;font-size:.88rem;max-width:360px}
+.game b{display:block;font-size:1rem}
+.game .ok{display:inline-block;margin-top:8px;background:#8FD5A6;border:1.5px solid #161922;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.75rem}
+.level{display:flex;gap:7px;margin-top:20px}
+.level i{width:26px;height:26px;border-radius:50%;border:1.5px solid #161922;background:#fff}
+.level i.on{background:#D4E86A}
+.streak{font-size:3rem;font-weight:900;letter-spacing:-.04em;margin-top:14px;line-height:1}
+.stars{font-size:1.4rem;letter-spacing:2px;margin-top:16px}
+
+/* Steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;border:1.5px solid var(--line);border-radius:28px;padding:30px 26px;background:var(--surface)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+background:var(--yellow);color:#161922;border:1.5px solid #161922;font-weight:900;font-size:1.2rem;margin-bottom:16px}
+.steps li:nth-child(2)::before{background:var(--pink)}.steps li:nth-child(3)::before{background:var(--blue)}
+.steps strong{display:block;font-size:1.2rem;margin-bottom:6px;letter-spacing:-.01em}
+.steps span{color:var(--muted)}
+
+/* Safety band */
+.band{margin-top:88px;background:#161922;color:#F2F2F5;border-radius:36px;padding:56px 48px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.band{background:#17171C;border:1.5px solid var(--line)}}
+.band h2{color:#fff}.band .lead{color:#a3a7b3}
+.band .shape{border-color:#F2F2F5}
+.band .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;z-index:1}
+.band .it{border:1.5px solid #3a3a44;border-radius:22px;padding:20px;background:#ffffff08}
+.band .it b{display:block;font-size:1.05rem;margin:8px 0 4px}.band .it span{color:#a3a7b3;font-size:.95rem}
+.band .it em{font-style:normal;font-size:1.5rem}
+
+/* About */
+.about{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.about .tile p{color:var(--ink);font-size:1.08rem}
+dl{margin:0}dt{font-weight:800;margin-top:12px;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+dt:first-child{margin-top:0}dd{margin:2px 0 0;font-weight:700}
+
+/* Contact */
+.contact{margin-top:88px;background:var(--yellow);color:#161922;border:1.5px solid #161922;border-radius:36px;
+padding:56px 48px;position:relative;overflow:hidden;box-shadow:8px 8px 0 #161922}
+.contact h2{max-width:14em}.contact p{font-size:1.1rem;margin:0 0 26px;max-width:32em}
+.contact .pill{background:#161922;color:#fff;box-shadow:4px 4px 0 var(--accent)}
+.contact .pill:hover{box-shadow:6px 6px 0 var(--accent)}
+.contact .mail{display:block;margin-top:16px;font-weight:800;font-size:1.05rem;color:#161922}
+.contact .c1{width:220px;height:220px;border-radius:50%;background:var(--pink);right:-60px;top:-70px;border-color:#161922}
+.contact .c2{width:120px;height:120px;border-radius:30px;background:var(--blue);right:120px;bottom:-50px;transform:rotate(18deg);border-color:#161922}
+
+footer{margin-top:72px;border-top:1.5px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:20px;flex-wrap:wrap;font-weight:700}
+footer nav a{color:var(--ink);text-decoration:none}footer nav a:hover{color:var(--accent)}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:920px){
+  .hero{grid-template-columns:1fr;gap:56px;padding-top:28px}
+  .stage{transform:scale(.92);margin:-20px 0}
+  .bento{grid-template-columns:1fr 1fr}.w4,.w3{grid-column:span 2}.w2{grid-column:span 1}
+  .band .grid{grid-template-columns:1fr 1fr}
+  .about{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  header nav a:not(.pill){display:none}
+  .bento{grid-template-columns:1fr}.w4,.w3,.w2{grid-column:span 1}
+  .steps,.band .grid{grid-template-columns:1fr}
+  .band,.contact{padding:40px 24px;border-radius:28px}
+  .st1{left:-8px;top:-34px}.st2{right:-8px;bottom:-58px}.hdots{display:none}
+  .stage{margin:20px 0 30px}
+  .stage{transform:scale(.88)}
+  .trust{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style></head>
-<body><main>
-<nav><a class="logo" href="index.html">Try<span>me</span>.</a>
-<a href="privacy.html">Privatnost</a><a href="terms.html">Uvjeti</a>
-<a href="delete-account.html">Brisanje računa</a><a href="privacy-en.html">EN</a></nav>
-<h1>TryMe</h1><p>Pronađi sportskog partnera po razini i gradu — swipe, match, dogovor igre.</p><ul><li><a href="privacy.html">Politika privatnosti</a></li><li><a href="terms.html">Uvjeti korištenja</a></li><li><a href="delete-account.html">Brisanje računa</a></li></ul>
-</main></body></html>
+<body>
+
+<header><div class="wrap">
+  <a class="logo" href="index.html"><img src="icon.png" alt=""><b>Try<span>me</span>.</b></a>
+  <nav><a href="#znacajke">Značajke</a><a href="#kako">Kako radi</a><a href="#sigurnost">Sigurnost</a><a href="#o-nama">O nama</a>
+  <a class="pill" href="#kontakt">Kontakt</a></nav>
+</div></header>
+
+<main>
+<div class="wrap">
+<div class="hero">
+  <span class="dots hdots" style="left:-70px;top:-14px"></span>
+  <div style="position:relative;z-index:1">
+    <span class="badge"><i></i>Besplatna aplikacija · Android i iOS</span>
+    <h1>Pronađi <span class="hl">partnera</span> za igru u <span class="hl p">svom gradu.</span></h1>
+    <p class="sub">Odaberi sportove i svoju razinu, swipeaj igrače iz svog grada, a kad se lajkate obostrano,
+    otvara se chat i dogovarate igru. Bez neželjenih poruka.</p>
+    <div class="cta"><a class="pill" href="#kako">Kako radi →</a><a class="pill ghost" href="#kontakt">Kontaktiraj nas</a></div>
+    <div class="trust"><span><b>12</b> sportova</span><span><b>Razina 1–5</b> po sportu</span><span><b>&lt; 2 min</b> do prvog swipea</span></div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <span class="shape c1"></span><span class="shape c2"></span><span class="shape c3"></span><span class="dots"></span>
+    <svg class="squig" style="right:-30px;top:250px" width="70" height="40" viewBox="0 0 70 40"><path d="M3 30 L18 10 L33 30 L48 10 L63 30" fill="none" stroke="#8ECBE6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="apphead"><div><b>Try<span>me</span>.</b><small>📍 Zagreb · 12 igrača u blizini</small></div>
+        <div style="display:flex;gap:6px"><span class="ib">⌕</span><span class="ib">☰</span></div></div>
+      <div class="swipe">
+        <div class="card2"></div>
+        <div class="pcard">
+          <div class="sun"></div><div class="court"></div>
+          <div class="avatar">🎾</div>
+          <div class="pinfo">
+            <h4>Luka, 27 <span style="font-size:1rem">🔥 12</span></h4>
+            <div class="loc">📍 2 km · Zagreb</div>
+            <div class="chips"><span class="chip" style="background:#D4E86A">Tenis 4/5</span>
+            <span class="chip" style="background:#7FD3C9">Padel 3/5</span><span class="chip">Igra često</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><span class="act">✕</span><span class="act big">⚡</span><span class="act like">♥</span></div>
+    </div>
+    <div class="sticker st1">It's a match! 🎉</div>
+    <div class="sticker st2"><small>Luka · sada</small>Subota u 10 na Jarunu? 🎾</div>
+  </div>
+</div>
+</div>
+
+<div class="marquee" aria-label="Sportovi u aplikaciji"><div class="track">
+  <span style="background:#D4E86A">🎾 Tenis</span><span style="background:#7FD3C9">🏓 Padel</span><span style="background:#8FD5A6">⚽ Nogomet</span>
+  <span style="background:#F5A35C">🏀 Košarka</span><span style="background:#C7B3F0">🏸 Badminton</span><span style="background:#F6DD6B">🏐 Odbojka</span>
+  <span style="background:#F08A8A">🤾 Rukomet</span><span style="background:#E98AB2">🏓 Stolni tenis</span><span style="background:#9FB6FF">🏃 Trčanje</span>
+  <span style="background:#E3C79A">🚴 Biciklizam</span><span style="background:#8ECBE6">🏊 Plivanje</span><span style="background:#C8C8D6">🏋️ Fitness</span>
+  <span style="background:#D4E86A">🎾 Tenis</span><span style="background:#7FD3C9">🏓 Padel</span><span style="background:#8FD5A6">⚽ Nogomet</span>
+  <span style="background:#F5A35C">🏀 Košarka</span><span style="background:#C7B3F0">🏸 Badminton</span><span style="background:#F6DD6B">🏐 Odbojka</span>
+  <span style="background:#F08A8A">🤾 Rukomet</span><span style="background:#E98AB2">🏓 Stolni tenis</span><span style="background:#9FB6FF">🏃 Trčanje</span>
+  <span style="background:#E3C79A">🚴 Biciklizam</span><span style="background:#8ECBE6">🏊 Plivanje</span><span style="background:#C8C8D6">🏋️ Fitness</span>
+</div></div>
+
+<div class="wrap">
+<section id="znacajke">
+  <span class="eyebrow">Značajke</span>
+  <h2>Sve što treba za dobru igru.</h2>
+  <p class="lead">Partneri po sportu, razini i gradu, a dogovor, rezultat i recenzija na jednom mjestu.</p>
+  <div class="bento">
+    <div class="tile y w4 rv"><div class="ico">⚡</div><h3>Swipe i obostrani match</h3>
+      <p>Igrači iz tvog grada sa sličnom razinom. Desno je lajk, lijevo preskačeš. Chat se otvara tek kad se lajkate obostrano.</p>
+      <div class="mini"><span class="chip" style="background:#D4E86A">Tenis 4/5</span><span class="chip" style="background:#8FD5A6">Nogomet 3/5</span><span class="chip" style="background:#9FB6FF">Trčanje 2/5</span></div></div>
+    <div class="tile w2 rv"><div class="ico" style="background:#D4E86A">🎯</div><h3>Razina 1–5</h3>
+      <p>Za svaki sport posebno, da igra bude izjednačena.</p>
+      <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="tile pk w3 rv"><div class="ico">📅</div><h3>Dogovor igre u chatu</h3>
+      <p>Predloži sport, vrijeme i mjesto. Nakon igre upišite rezultat.</p>
+      <div class="game"><b>🎾 Tenis · Sub 10:00</b>Jarun, teren 3<br><span class="ok">✓ Potvrđeno</span></div></div>
+    <div class="tile b w3 rv"><div class="ico">💬</div><h3>Chat tek nakon matcha</h3>
+      <p>Nema neželjenih poruka. Pišeš samo ljudima koji su i tebe lajkali.</p>
+      <div class="chat"><span class="bubble">Bok! Igraš i padel? 🙂</span><span class="bubble me">Da, srijedom navečer!</span></div></div>
+    <div class="tile w2 rv"><div class="ico" style="background:#F5A35C">🔥</div><h3>Dnevni izazov</h3>
+      <p>Kviz i reakcijska igra svaki dan. Čuvaj niz i izazovi matcheve.</p>
+      <div class="streak">🔥 21</div></div>
+    <div class="tile w2 rv"><div class="ico" style="background:#7FD3C9">📍</div><h3>Tereni i oglasi</h3>
+      <p>Tereni na karti, oglasi „tražim igrača", ekipe, turniri i treneri.</p></div>
+    <div class="tile w2 rv"><div class="ico" style="background:#F6DD6B">⭐</div><h3>Pouzdane recenzije</h3>
+      <p>Ocjene su moguće samo nakon odigrane igre.</p><div class="stars">★★★★★</div></div>
+  </div>
+</section>
+
+<section id="kako">
+  <span class="eyebrow">Kako radi</span>
+  <h2>Od registracije do igre.</h2>
+  <p class="lead">Do prvog swipea stigneš za manje od dvije minute.</p>
+  <ol class="steps">
+    <li class="rv"><strong>Kreiraj račun</strong><span>E-mailom, Googleom ili Appleom. Odaberi grad.</span></li>
+    <li class="rv"><strong>Sportovi i razina</strong><span>Odaberi sportove, razinu od 1 do 5 i koga želiš vidjeti.</span></li>
+    <li class="rv"><strong>Swipe, match, igra</strong><span>Obostrani lajk je match. Dogovorite termin u chatu i igrajte.</span></li>
+  </ol>
+</section>
+
+<section id="sigurnost" style="padding-top:0">
+  <div class="band rv">
+    <span class="shape" style="width:180px;height:180px;border-radius:50%;background:#E0418A;right:-50px;top:-60px;opacity:.9"></span>
+    <span class="eyebrow" style="position:relative">Sigurnost i privatnost</span>
+    <h2 style="position:relative">Tvoji podaci ostaju tvoji.</h2>
+    <p class="lead" style="position:relative">Aplikacija je napravljena da bude sigurna za sve koji traže partnera za igru.</p>
+    <div class="grid">
+      <div class="it"><em>🤝</em><b>Obostrani pristanak</b><span>Nitko ti ne može pisati bez obostranog lajka.</span></div>
+      <div class="it"><em>🚫</em><b>Prijava i blokiranje</b><span>Blokirani korisnici nestaju iz pretrage i chata.</span></div>
+      <div class="it"><em>🇪🇺</em><b>Podaci u EU</b><span>Poslužitelji u Frankfurtu, obrada u skladu s GDPR-om.</span></div>
+      <div class="it"><em>🗑️</em><b>Brisanje računa</b><span>U aplikaciji, odmah i nepovratno. <a href="delete-account.html" style="color:#E98AB2">Više</a></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="o-nama">
+  <span class="eyebrow">O nama</span>
+  <h2>Nastalo u Hrvatskoj, za rekreativce.</h2>
+  <div class="about" style="margin-top:28px">
+    <div class="tile rv"><p>TryMe je nezavisna aplikacija koju razvija i vodi samostalni developer iz Hrvatske.
+    Ideja je jednostavna: rekreativcima olakšati da pronađu partnera iste razine za tenis, padel, nogomet,
+    košarku, trčanje i druge sportove, i da se iz toga zaista dogodi igra.</p>
+    <p style="margin-top:14px;color:var(--muted);font-size:1rem">Aplikacija je besplatna. Krećemo iz Hrvatske, a ciljamo i susjedne gradove poput Ljubljane i Beča.</p></div>
+    <div class="tile rv"><dl>
+      <dt>Aplikacija</dt><dd>TryMe – sportski partneri</dd>
+      <dt>Platforme</dt><dd>Android (Google Play) i iOS</dd>
+      <dt>Jezici</dt><dd>Hrvatski i engleski</dd>
+      <dt>Sjedište</dt><dd>Republika Hrvatska</dd>
+      <dt>Cijena</dt><dd>Besplatno</dd>
+    </dl></div>
+  </div>
+</section>
+
+<section id="kontakt" style="padding-top:0">
+  <div class="contact rv">
+    <span class="shape c1"></span><span class="shape c2"></span>
+    <div style="position:relative;z-index:1">
+      <span class="eyebrow" style="color:#161922">Kontakt</span>
+      <h2>Pitanja, prijedlozi ili suradnja?</h2>
+      <p>Javi nam se za podršku, prijavu problema, suradnju s klubovima i terenima ili bilo što drugo. Odgovaramo u najkraćem roku.</p>
+      <a class="pill" href="mailto:trymesports@gmail.com">✉️ Pošalji e-mail</a>
+      <a class="mail" href="mailto:trymesports@gmail.com">trymesports@gmail.com</a>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="index.html" style="font-size:1.3rem"><b>Try<span>me</span>.</b></a>
+  <nav><a href="privacy.html">Privatnost</a><a href="terms.html">Uvjeti</a><a href="delete-account.html">Brisanje računa</a>
+  <a href="privacy-en.html">Privacy (EN)</a><a href="terms-en.html">Terms (EN)</a></nav>
+  <span>© 2026 TryMe · Hrvatska</span>
+</div></footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body></html>
